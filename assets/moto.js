@@ -11,8 +11,11 @@
     var accueil = casque.classList.contains('grand'), M = +casque.dataset.m || 0, toile = $('.boue', casque), scene = $('.scene', casque), monde = $('.monde', casque), devant = $('.devant', casque), h1 = $('h1', casque);
     var vitre = $('.vitre', casque), mire = $('.mire', casque), copie = vitre && $('.cri', vitre), passe = $('.passe', casque), flou = $('.flou', casque), soleil = $('.soleil', casque), tab = $('.languette', casque), geste = $('.geste', casque), bas = $('.bas,.txt', casque);
     if (geste && doigt) geste.textContent = geste.dataset.m;
+    /* la moto du premier plan ; sur téléphone elle se pose juste au-dessus du texte, quelle que soit sa hauteur */
+    var moto = $('.moto', casque), nette = moto && $('.nette', moto), vite = moto && $('.vite', moto), jets = moto ? $$('.jet', moto) : [], tm = 0, posee = false, gicle = false;
+    function cale() { if (moto) casque.style.setProperty('--bh', bas.offsetHeight + 'px'); } cale(); addEventListener('resize', cale); if (document.fonts) document.fonts.ready.then(cale);
     var b = null; try { b = window.Boue && Boue(toile, { matiere: M }); } catch (e) { b = null; }
-    function sansVerre() { casque.classList.add('net'); [scene, monde, devant, h1, copie, mire].forEach(function (e) { if (e) { e.style.transform = ''; e.style.opacity = ''; } }); }
+    function sansVerre() { casque.classList.add('net'); [scene, monde, devant, h1, copie, mire, moto].forEach(function (e) { if (e) { e.style.transform = ''; e.style.opacity = ''; } }); }
     if (!b) { sansVerre(); return; }
     var W, H, asp, haut; function taille() { W = casque.clientWidth; H = casque.clientHeight; asp = W / H; haut = asp < .95; } taille();
     var T = accueil ? { film: 1.28, dure: .66 } : { film: .92, dure: .56 }, bout = function () { return asp * 1.0085 + .09 + b.ray * 2.2; };
@@ -54,6 +57,23 @@
     function libre() { b.net(); if (!fini) { fini = true; casque.classList.add('net'); } if (vitre) vitre.style.clipPath = ''; coups = 0; }
     function dechire(de, d) { arrache = { de: de, t: now(), d: d }; b.repose(); casque.classList.remove('sali'); }
 
+    /* elle entre par la droite dès que le film est parti, bloque la roue, plonge sur sa fourche, jette sa gerbe et ne bouge plus */
+    function arrivee(t) {
+      if (!tm && t >= T.film + T.dure - .10 && nette.complete) tm = t;
+      if (!tm) { moto.style.opacity = 0; return; }
+      var u = t - tm, D = .62, k = lin(0, D, u), v = Math.max(0, u - D), a = Math.exp(-5.5 * v), L = W - moto.offsetLeft + 40;
+      var x = L * Math.pow(1 - k, 2.3) - mx * 20, r = k < 1 ? 3 - 8 * k * k * k : -5 * a * Math.cos(12.5 * v), ec = k < 1 ? 1 : 1 - .03 * a * Math.sin(12.5 * v);
+      moto.style.opacity = 1; moto.style.transform = 'translate3d(' + x.toFixed(2) + 'px,' + (-my * 5).toFixed(2) + 'px,0) rotate(' + r.toFixed(3) + 'deg) scaleY(' + ec.toFixed(4) + ')';
+      if (posee) return;
+      vite.style.opacity = (1 - lin(.55, .92, k)).toFixed(3); nette.style.opacity = lin(.16, .40, k).toFixed(3);
+      jets.forEach(function (j, i) {
+        var q = lin(.30 + i * .05, 1.20 + i * .06, u), e = 1 - Math.pow(1 - q, 2.6), g = i ? 1 : -1; j.style.opacity = q > 0 ? (1 - pas(.50, 1, q)).toFixed(3) : 0;
+        j.style.transform = 'translate3d(0,' + (H * .05 * q * q).toFixed(1) + 'px,0) rotate(' + (g * (-14 + 20 * q)).toFixed(2) + 'deg) scale(' + (g * (.16 + .94 * e)).toFixed(3) + ',' + (.16 + .94 * e).toFixed(3) + ')';
+      });
+      if (!gicle && u > .50) { gicle = true; if (u < 1.4) (haut ? [[.03, .60, .050], [.13, .66, .024]] : [[.07, .30, .085], [.14, .12, .065], [.19, .37, .036]]).forEach(function (l, i) { b.giclee(l[0], l[1], l[2], { t: i * .05, ox: haut ? .2 : .26, oy: haut ? .38 : .14, verre: 1, densite: .5 }); }); }
+      if (u > 1.4) { posee = true; nette.style.opacity = ''; jets.concat(vite).forEach(function (e) { e.classList.add('fin'); }); }
+    }
+
     function boucle(n) {
       if (!visible || document.hidden || b.perdu()) { marche = false; avant = 0; if (b.perdu()) sansVerre(); return; }
       var dt = avant ? Math.min(.05, (n - avant) / 1000) : 0, t = t0 ? (n - t0) / 1000 : 0; avant = n;
@@ -70,6 +90,7 @@
         flou.style.opacity = (1 - lin(.62, .95, t)).toFixed(3);
         var k = lin(0, .60, t); passe.style.opacity = k > 0 && k < 1 ? 1 : 0; passe.style.transform = 'translate3d(' + (mix(1.02, haut ? -1.75 : -.95, k) * W).toFixed(1) + 'px,' + (H * .10 * k).toFixed(1) + 'px,0) rotate(' + (-5 + 5 * k).toFixed(2) + 'deg) scale(' + (.78 + .95 * k * k).toFixed(3) + ')';
       }
+      if (moto) arrivee(t);
       if (soleil) soleil.style.opacity = (pas(T.film, T.film + .3, t) * (1 - pas(T.film + .3, T.film + 1.6, t)) * .85 + .15 * pas(T.film, T.film + 1, t)).toFixed(3);
       b.masque(accueil ? mix(.055, -.27, Math.pow(lin(T.film + .12, T.film + 1.15, t), 2)) : mix(.04, -.27, Math.pow(lin(T.film + .05, T.film + .8, t), 2)));
       if (t0 && !fini && !arrache && t >= T.film) dechire(-b.ray, T.dure * 1000);
@@ -109,8 +130,8 @@
       tab.addEventListener('click', function () { if (!arrache && fini) { dechire(-b.ray, 620); lance(); } });
     }
     b.film(-9); b.masque(accueil ? .055 : .04); b.image(0, true); lance();
-    var part = function () { if (t0) return; t0 = now(); avant = 0; if (scrollY > innerHeight * .6) { t0 -= 20000; libre(); casque.classList.add('net'); return; } ouvre(); casque.classList.add('part'); lance(); };
-    Promise.all($$('.scene img', casque).map(function (i) { return i.decode ? i.decode().catch(function () {}) : 0; })).then(part); setTimeout(part, 2500);
+    var part = function () { if (t0) return; t0 = now(); avant = 0; if (scrollY > innerHeight * .6) { t0 -= 20000; tm = 1; libre(); casque.classList.add('net'); return; } ouvre(); casque.classList.add('part'); lance(); };
+    Promise.all($$('.scene img', casque).filter(function (i) { return !moto || !moto.contains(i); }).map(function (i) { return i.decode ? i.decode().catch(function () {}) : 0; })).then(part); setTimeout(part, 2500);
   })();
 
   /* ================= plaques de course : elles tombent, tapent, se balancent sur leur vis ================= */

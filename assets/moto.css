@@ -37,6 +37,14 @@ html{overflow-x:clip}
 .pret .grand:not(.net) h1.cri{opacity:0}
 .net .mire{-webkit-mask:url(../img/fx/troue.webp) var(--ml) var(--mt)/var(--mw) var(--mh) no-repeat;mask:url(../img/fx/troue.webp) var(--ml) var(--mt)/var(--mw) var(--mh) no-repeat}
 .passe{position:absolute;left:0;bottom:-6%;width:min(62vw,92svh);height:auto;opacity:0;pointer-events:none;will-change:transform;display:none}.pret .passe{display:block}
+/* la moto du premier plan, posée devant l'équipe : à gauche du texte sur ordinateur, juste au-dessus de lui sur téléphone */
+.moto{position:absolute;right:calc(var(--g) + min(35vw,500px) + 22px);bottom:2px;width:min(46vw,800px,calc((var(--hh) - var(--hy) - 80px)*1.622));aspect-ratio:1460/900;pointer-events:none;will-change:transform;transform-origin:17% 85%}
+.moto img,.moto .jet,.ombre{position:absolute}.moto .nette,.moto .vite{inset:0;width:100%;height:100%}
+.ombre{left:-4%;right:-4%;top:22%;bottom:-4%;background:radial-gradient(50% 50% at 50% 58%,rgba(18,14,14,.55),rgba(18,14,14,.34) 52%,rgba(18,14,14,0) 100%)}
+.moto .vite,.moto .jet{display:none}.pret .moto .vite,.pret .moto .jet{display:block;opacity:0}
+.moto .jet{left:12.700%;bottom:11.600%;width:62%;height:auto;transform-origin:7% 92%}.moto .deux{left:72.500%;bottom:7.700%;width:50%;aspect-ratio:3/2;background:url(../img/fx/jet.webp) 0 0/100% 100%}
+.pret .moto .fin{display:none}
+.pret .grand:not(.part):not(.net) .moto{opacity:0}
 .voile{background:radial-gradient(64% 70% at 92% 104%,rgba(10,17,38,.93),rgba(10,17,38,.72) 45%,rgba(10,17,38,0) 78%),linear-gradient(0deg,rgba(10,17,38,.5),rgba(10,17,38,0) 26%)}
 .soleil{opacity:.15;background:radial-gradient(58% 72% at 22% 4%,rgba(255,238,200,.95),rgba(255,214,150,.42) 40%,rgba(255,200,130,0) 74%);pointer-events:none}
 .bas{position:absolute;z-index:3;right:var(--g);bottom:clamp(20px,3.4svh,38px);width:min(35vw,500px);text-shadow:0 1px 12px rgba(6,12,30,.55)}
@@ -137,7 +145,7 @@ html{overflow-x:clip}
 .av.la{opacity:1;transform:none;transition:opacity .6s var(--d,0s),transform .8s var(--d,0s) cubic-bezier(.2,.8,.2,1)}
 .duo .av,.trio .av,.see img.av{transform:translateY(40px) scale(.985)}.duo .av.la,.trio .av.la,.see img.av.la{transform:none}
 
-@media(max-width:1120px) and (min-width:861px){.bas{width:40vw}.bas .act{flex-wrap:wrap;gap:10px 20px}.bases{gap:40px 120px}.route{--pw:128px}}
+@media(max-width:1120px) and (min-width:861px){.bas{width:40vw}.moto{right:calc(var(--g) + 40vw + 16px)}.bas .act{flex-wrap:wrap;gap:10px 20px}.bases{gap:40px 120px}.route{--pw:128px}}
 @media(max-width:860px){
  :root{--th:104px}
  .top .in{flex-wrap:wrap;align-content:center;gap:0 14px}
@@ -153,6 +161,7 @@ html{overflow-x:clip}
  .pret .geste{margin-bottom:6px;font-size:15px!important}
  .pret .languette{height:46px;top:8px;padding:0 12px 0 14px;font-size:15px}
  .passe{width:118vw;bottom:14%}
+ .moto{right:auto;left:3vw;bottom:calc(18px + var(--bh,200px));width:min(94vw,calc((var(--hh) - var(--hy) - var(--bh,200px) - 38px)*1.622))}
  .court,.court.flip{height:auto;min-height:min(var(--hh),780px);display:flow-root}
  .court .pic,.court.flip .pic{left:0;right:0;bottom:auto;height:min(40svh,350px);-webkit-mask-image:linear-gradient(0deg,transparent,#000 16%);mask-image:linear-gradient(0deg,transparent,#000 16%)}
  .court .txt,.court.flip .txt{position:relative;width:auto;margin-top:min(40svh,350px);padding:22px var(--g) 30px}
